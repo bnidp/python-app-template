@@ -45,7 +45,7 @@ request of the app.
 
 ## A database
 
-`database: {postgres: {urlFile: true}}` in `deploy/values.yaml` makes one. What the code needs is a diff in
+`database: {postgres: {}}` in `deploy/values.yaml` makes one. What the code needs is a diff in
 [docs/database.md](docs/database.md): `git apply docs/database.md`.
 
 ## Resources

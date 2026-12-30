@@ -7,7 +7,7 @@ uv lock
 
 This adds PostgreSQL to the app: the address from `DATABASE_URL` (or the file `DATABASE_URL_FILE` names), a
 bounded pool that is closed after the last request, and `app migrate`, which a hook runs before the pods of a
-release start. The platform makes the database because of `database: {postgres: {urlFile: true}}`.
+release start. The platform makes the database because of `database: {postgres: {}}`.
 
 `db` is an `asyncpg.Pool`: pass it to `serve` and on to `new_app`. A query ends with its request: the timeout of the request cancels it. Never log its address.
 A migration only adds: during a canary, and after a rollback, the version before runs on the new schema.
@@ -40,14 +40,14 @@ index 7d809dc..161ca81 100644
  USER 65532:65532
  ENTRYPOINT ["/app/.venv/bin/python", "-m", "service"]
 diff --git a/deploy/values.yaml b/deploy/values.yaml
-index d2b7a66..ff71a65 100644
+index d2b7a66..25881d2 100644
 --- a/deploy/values.yaml
 +++ b/deploy/values.yaml
 @@ -1,5 +1,32 @@
  # Values of charts/app (bnidp/platform). The platform provides the image (tag and digest), the host and the
  # platform labels: they are not set here.
 +database:
-+  postgres: {urlFile: true}
++  postgres: {}
 +
 +hooks:
 +  # Before the pods of a release: a migration that fails stops it.

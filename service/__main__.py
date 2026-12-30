@@ -12,6 +12,7 @@ from service.log import LOGGER, configure, log
 from service.metrics import new_metrics
 from service.observe import Observe
 from service.server import new_server
+from service.traces import start_traces
 
 
 def main(arguments: list[str]) -> int:
@@ -26,7 +27,9 @@ def main(arguments: list[str]) -> int:
         return 1
     configure(config.log_level, sys.stdout)
 
+    stop_traces = start_traces(os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"))
     asyncio.run(serve(config), loop_factory=uvloop.new_event_loop)
+    stop_traces()
     log(logging.INFO, "stopped", {})
     return 0
 

@@ -1,0 +1,8 @@
+workloads:
+  rollout:
+    replicaCount: 2
+containers:
+  app:
+    env:
+      LOG_LEVEL:
+        value: warn

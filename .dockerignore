@@ -1,0 +1,7 @@
+# Everything is excluded; the Containerfile names what it copies.
+*
+!.python-version
+!pyproject.toml
+!uv.lock
+!service
+**/__pycache__

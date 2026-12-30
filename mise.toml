@@ -1,0 +1,59 @@
+[settings]
+lockfile = true
+
+[tools]
+python = "3.15.3"
+uv = "0.14.0"
+"aqua:google/osv-scanner" = "2.8.1"
+"aqua:helm/helm" = "4.3.3"
+"aqua:mikefarah/yq" = "4.55.1"
+"aqua:jqlang/jq" = "1.8.2"
+"aqua:rhysd/actionlint" = "1.7.12"
+"aqua:zizmorcore/zizmor" = "1.33.1"
+"aqua:koalaman/shellcheck" = "0.12.0"
+"aqua:evilmartians/lefthook" = "2.3.3"
+
+[tasks.dev]
+description = "Run the service locally"
+env = { PORT = "8080", METRICS_PORT = "9090", LOG_LEVEL = "info", SHUTDOWN_DELAY_SECS = "0", REQUEST_TIMEOUT_SECS = "20" }
+run = "uv run --locked python -m service"
+
+[tasks.test]
+description = "Unit and HTTP tests; none needs a cluster"
+run = "uv run --locked pytest"
+
+[tasks.fmt]
+description = "Format the code"
+run = "uv run --locked ruff format ."
+
+[tasks.lint]
+description = "What the CI checks: formatting, ruff, types, known vulnerabilities, licences"
+depends = ["lint:toolchain", "lint:licenses"]
+run = [
+  "uv run --locked ruff format --check .",
+  "uv run --locked ruff check .",
+  "uv run --locked mypy",
+  "uv audit --locked --no-dev --preview-features audit-command",
+]
+
+[tasks."lint:workflows"]
+description = "actionlint and zizmor on the workflows (CI runs them online through lint-workflows)"
+run = [
+  "actionlint",
+  "zizmor --offline .github/workflows",
+]
+
+[tasks.image]
+description = "Build the image for linux/arm64 and load it as <directory name>:dev"
+run = "docker buildx build --platform linux/arm64 --file Containerfile --tag {{cwd | basename}}:dev --load ."
+
+[tasks.conformance]
+description = "Run the image as the platform does and check what it expects of every app; needs docker"
+run = '''
+platform=$(mktemp -d)
+trap 'rm -rf "$platform"' EXIT
+git clone --quiet --depth 1 --filter blob:none --sparse https://github.com/bnidp/platform.git "$platform"
+git -C "$platform" sparse-checkout set charts/app
+# A request of the app that reads its body and answers 2xx, as often as it is sent.
+"$platform/charts/app/conformance.sh" . POST /v1/hello '{"name":"Ada"}'
+'''

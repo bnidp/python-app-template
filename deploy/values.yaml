@@ -1,0 +1,42 @@
+# Values of charts/app (bnidp/platform). The platform provides the image (tag and digest), the host and the
+# platform labels: they are not set here.
+containers:
+  app:
+    ports:
+      http:
+        port: 8080
+      metrics:
+        port: 9090
+    env:
+      PORT:
+        value: "8080"
+      METRICS_PORT:
+        value: "9090"
+      LOG_LEVEL:
+        value: info
+      SHUTDOWN_DELAY_SECS:
+        value: "5"
+      # With the delay above it has to fit in terminationGracePeriodSeconds, 30 unless set.
+      REQUEST_TIMEOUT_SECS:
+        value: "20"
+    healthChecks:
+      liveness:
+        httpGet:
+          path: /healthz
+          port: http
+        periodSeconds: 10
+      readiness:
+        httpGet:
+          path: /readyz
+          port: http
+        periodSeconds: 5
+    # Memory is requested and the limit. CPU has no limit.
+    resources:
+      cpu: 50m
+      memory: 128Mi
+    securityContext:
+      runAsNonRoot: true
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]

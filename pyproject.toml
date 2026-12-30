@@ -1,0 +1,55 @@
+[project]
+name = "service"
+version = "0" # that of a release is its tag
+description = "A Python service for the bnidp platform"
+license = "Apache-2.0"
+requires-python = "==3.15.*"
+dependencies = [
+  "fastapi==0.168.5",
+  "httptools==0.9.0",
+  "prometheus-client==0.27.0",
+  "uvicorn==0.58.0",
+  "uvloop==0.24.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2==2.18.2",
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.uv]
+# An app, not a library: it runs from its directory.
+package = false
+# Wheels only: no package may run code when it is installed.
+no-build = true
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["A", "ANN", "ARG", "ASYNC", "B", "BLE", "C4", "DTZ", "E", "F", "I", "LOG", "N", "PERF", "PL", "PT", "RET", "RUF", "S", "SIM", "T20", "TRY", "UP", "W"]
+ignore = [
+  "TRY003", # an error says what went wrong where it is raised
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "PLR2004"]
+
+[tool.mypy]
+strict = true
+disallow_any_explicit = true
+disallow_any_unimported = true
+warn_unreachable = true
+files = ["mise-tasks", "service", "tests"]
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_typed = true
+init_forbid_extra = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error"]

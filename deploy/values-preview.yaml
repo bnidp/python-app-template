@@ -1,0 +1,3 @@
+workloads:
+  rollout:
+    replicaCount: 1

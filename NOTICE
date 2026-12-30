@@ -1,0 +1,5 @@
+bnidp/python-app-template
+
+The layout, the workflows, deploy/ and the tasks come from https://github.com/bnidp/rust-app-template,
+which is adapted from https://github.com/homelab-selfuryon/rust-app-template. Both are licensed under the
+Apache License 2.0 (see LICENSE); the upstream copyright and license are kept. The service itself is new.

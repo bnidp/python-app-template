@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#MISE description="Python in mise.toml and .python-version, and uv in mise.toml and the Containerfile, are the same"
+set -euo pipefail
+
+mise_python=$(sed -n 's/^python = "\([0-9.]*\)"$/\1/p' mise.toml)
+image_python=$(<.python-version)
+mise_uv=$(sed -n 's/^uv = "\([0-9.]*\)"$/\1/p' mise.toml)
+image_uv=$(sed -n 's/^FROM ghcr.io\/astral-sh\/uv:\([0-9.]*\)-trixie-slim@.*/\1/p' Containerfile)
+
+if [[ -z "$mise_python" || "$mise_python" != "$image_python" || -z "$mise_uv" || "$mise_uv" != "$image_uv" ]]; then
+  echo "Python '${mise_python}' in mise.toml, '${image_python}' in .python-version; uv '${mise_uv}' in mise.toml, '${image_uv}' in the Containerfile" >&2
+  exit 1
+fi

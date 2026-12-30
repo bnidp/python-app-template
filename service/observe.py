@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass
 
 from fastapi import FastAPI, HTTPException
@@ -12,6 +13,7 @@ from starlette.types import Message, Receive, Scope, Send
 
 from service.log import LOGGER, log, request_id, request_id_from
 from service.metrics import Metrics, method_label
+from service.traces import end_request, request_span
 
 # A larger body is refused with 413.
 MAX_BODY_BYTES = 1024 * 1024
@@ -53,11 +55,19 @@ class Observe:
             await send(message)
             answer.complete = message["type"] == "http.response.body" and not message.get("more_body", False)
 
-        try:
-            await self._answer(scope, _limited(headers, receive), recorded, answer)
-        finally:
-            if answer.status is not None:
-                self._observe(scope, answer.status, time.perf_counter() - start)
+        # A probe has none. Which route it is, is not known yet.
+        with (
+            nullcontext()
+            if scope["path"] in _PROBES
+            else request_span(method_label(scope["method"]), headers) as span
+        ):
+            try:
+                await self._answer(scope, _limited(headers, receive), recorded, answer)
+            finally:
+                if answer.status is not None:
+                    self._observe(scope, answer.status, time.perf_counter() - start)
+                    if span is not None:
+                        end_request(span, method_label(scope["method"]), _route_of(scope), answer.status)
 
     async def _answer(self, scope: Scope, receive: Receive, send: Send, answer: _Answer) -> None:
         try:

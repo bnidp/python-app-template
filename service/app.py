@@ -29,7 +29,8 @@ class Message(BaseModel):
 
 def new_app(is_ready: Callable[[], bool]) -> FastAPI:
     # The documentation of the API would be public. Its schema is `app.openapi()`.
-    app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+    # Its own spans would be a second one for every request, with the path and the address of the client.
+    app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, telemetry={"tracing": False})
     app.add_exception_handler(RequestValidationError, _answer_invalid)
     app.add_exception_handler(HTTPException, _answer_problem)
     app.add_exception_handler(Exception, _answer_unexpected)

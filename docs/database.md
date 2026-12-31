@@ -119,7 +119,7 @@ index 0000000..1a09209
 +    created_at timestamptz NOT NULL DEFAULT now()
 +);
 diff --git a/pyproject.toml b/pyproject.toml
-index 7174855..fba3c74 100644
+index edd51d8..7ba5805 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -5,6 +5,7 @@ description = "A Python service for the bnidp platform"
@@ -129,8 +129,8 @@ index 7174855..fba3c74 100644
 +  "asyncpg==0.32.0",
    "fastapi==0.168.5",
    "httptools==0.9.0",
-   "prometheus-client==0.27.0",
-@@ -14,6 +15,7 @@ dependencies = [
+   "opentelemetry-exporter-otlp-json-http==0.67b2",
+@@ -16,6 +17,7 @@ dependencies = [
  
  [dependency-groups]
  dev = [
@@ -139,14 +139,15 @@ index 7174855..fba3c74 100644
      "mypy==2.5.0",
      "pytest==9.2.0",
 diff --git a/service/__main__.py b/service/__main__.py
-index e0b0d37..466d734 100644
+index 959eef3..50e935f 100644
 --- a/service/__main__.py
 +++ b/service/__main__.py
-@@ -12,12 +12,14 @@ from service.log import LOGGER, configure, log
+@@ -12,13 +12,15 @@ from service.log import LOGGER, configure, log
  from service.metrics import new_metrics
  from service.observe import Observe
  from service.server import new_server
 +from service.store import connect, migrate
+ from service.traces import start_traces
  
  
  def main(arguments: list[str]) -> int:
@@ -159,12 +160,13 @@ index e0b0d37..466d734 100644
          return 1
      try:
          config = read_config(os.environ)
-@@ -26,11 +28,20 @@ def main(arguments: list[str]) -> int:
-         return 1
+@@ -28,12 +30,21 @@ def main(arguments: list[str]) -> int:
      configure(config.log_level, sys.stdout)
  
+     stop_traces = start_traces(os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"))
 -    asyncio.run(serve(config), loop_factory=uvloop.new_event_loop)
 +    asyncio.run(run(config, migrating), loop_factory=uvloop.new_event_loop)
+     stop_traces()
      log(logging.INFO, "stopped", {})
      return 0
  

@@ -9,6 +9,8 @@ from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import TextIO, override
 
+from service.traces import trace_id
+
 type Fields = Mapping[str, str | int | float]
 
 # The ID of the request that is being served: every line that is logged meanwhile has it.
@@ -31,6 +33,8 @@ class JsonFormatter(logging.Formatter):
         }
         if (current := request_id.get()) is not None:
             line["request_id"] = current
+        if (trace := trace_id()) is not None:
+            line["trace_id"] = trace
         line |= getattr(record, "fields", {})
         if record.exc_info:
             line["error"] = self.formatException(record.exc_info)

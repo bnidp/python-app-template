@@ -97,7 +97,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.169.1"
+version = "0.170.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -108,9 +108,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/de/0b/2233c6688697f55de2e1f2db264b63b2e04b0f7674e58a0712681f1f307f/fastapi-0.169.1.tar.gz", hash = "sha256:2c3bdf812f96a5c4da374312e888acf53616422f1bd37245ad012d8fd8fb1538", size = 579435, upload-time = "2026-12-27T20:44:35.324Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c3/31/de524802da09362eaabda1399df94193a42a979301bd19b5ecf011fc65e7/fastapi-0.170.7.tar.gz", hash = "sha256:c11e6777b6a4ea8ce7e5b0c7d726f1a4094a6338dd8199f541639053e8f69f93", size = 585094, upload-time = "2026-12-30T16:14:00.16Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4d/44/56f322228e3be06180d3576bb4fed44d6c0568aab628181b5cf58c209a5e/fastapi-0.169.1-py3-none-any.whl", hash = "sha256:36fc8b54417050d6f22dda732c604764e0a433130430019cca8b9ade5ebca995", size = 169905, upload-time = "2026-12-27T20:44:33.678Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/25/edf585380b12fd195321edb9eac009230d1e4d16d5f6e3639b2daa2ba10c/fastapi-0.170.7-py3-none-any.whl", hash = "sha256:f1dc81b39834fb15d65d8dd1f3c78f628f776c165d7a9ac234c95a9b2ad86e06", size = 171082, upload-time = "2026-12-30T16:13:58.782Z" },
 ]
 
 [[package]]
@@ -564,7 +564,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fastapi", specifier = "==0.169.1" },
+    { name = "fastapi", specifier = "==0.170.7" },
     { name = "httptools", specifier = "==0.9.0" },
     { name = "opentelemetry-exporter-otlp-json-http", specifier = "==0.67b2" },
     { name = "opentelemetry-sdk", specifier = "==1.46.2" },

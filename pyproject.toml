@@ -5,7 +5,7 @@ description = "A Python service for the bnidp platform"
 license = "Apache-2.0"
 requires-python = "==3.15.*"
 dependencies = [
-  "fastapi==0.169.1",
+  "fastapi==0.170.7",
   "httptools==0.9.0",
   "opentelemetry-exporter-otlp-json-http==0.67b2",
   "opentelemetry-sdk==1.46.2",
